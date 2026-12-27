@@ -2,18 +2,22 @@
 
 app-id: io.github.radiolamp.mangojuice
 runtime: org.gnome.Platform
-runtime-version: '50'
+runtime-version: '51'
 sdk: org.gnome.Sdk
 command: mangojuice
 
 finish-args:
   - --socket=wayland
   - --share=ipc
+  - --share=network
   - --socket=fallback-x11
   - --device=dri
   - --env=PATH=/app/bin:/usr/bin:/app/utils/bin
   - --filesystem=home
   - --filesystem=xdg-config/MangoHud:create
+  - --filesystem=xdg-config/vkBasalt:create
+  - --filesystem=xdg-data/mangojuice:create
+  - --talk-name=org.freedesktop.Flatpak
 cleanup:
   - /include
   - /lib/pkgconfig
@@ -25,8 +29,6 @@ cleanup:
   - '*.a'
 modules:
   - name: vulkan-tools
-    only-arches:
-      - x86_64
     buildsystem: cmake-ninja
     config-opts:
       - -DGLSLANG_INSTALL_DIR=/app
@@ -53,12 +55,39 @@ modules:
                 url: https://github.com/KhronosGroup/Vulkan-Headers/archive/v1.3.297/Vulkan-Headers-v1.3.297.tar.gz
                 sha256: 1d679e2edc43cb7ad818b81dea960e374f1d6dd082325eb9b4c6113e76263c02
 
+  - name: "spirv-headers"
+    buildsystem: "cmake-ninja"
+    builddir: true
+    config-opts:
+      - "-DSPIRV_SKIP_EXECUTABLES=ON"
+    sources:
+      - type: "git"
+        url: "https://github.com/KhronosGroup/SPIRV-Headers.git"
+        tag: "vulkan-sdk-1.4.363.0"
+        commit: "496543121ce6419f23d6fa5d7194ba66c36212d2"
+        x-checker-data:
+          type: "git"
+          tag-pattern: "^vulkan-sdk-([\\d.]+)$"
+
+  - name: "vkBasalt"
+    buildsystem: "meson"
+    config-opts:
+      - "-Dappend_libdir_vkbasalt=true"
+    post-install:
+      - "install -Dm644 ../config/vkBasalt.conf ${FLATPAK_DEST}/etc/vkBasalt/vkBasalt.conf"
+    sources:
+      - type: "git"
+        url: "https://github.com/DadSchoorse/vkBasalt.git"
+        tag: "v0.3.2.10"
+        commit: "4f97f09ffe91900e6ca136cc26cf7966f8f6970d"
+        x-checker-data:
+          type: "git"
+          tag-pattern: "^v([\\d.]+)$"
+
   - name: MangoHud
-    only-arches:
-      - x86_64
     buildsystem: meson
     config-opts:
-      - -Dwith_xnvctrl=enabled
+      - -Dwith_xnvctrl=auto
       - -Dappend_libdir_mangohud=false
       - -Dmangoplot=disabled
       - -Dmangoapp=true
@@ -77,8 +106,6 @@ modules:
             .tag_name | sub("^[vV]"; "")
     modules:
       - name: glew
-        only-arches:
-          - x86_64
         no-autogen: true
         make-args: &glew-make-args
           - GLEW_PREFIX=${FLATPAK_DEST}
@@ -94,8 +121,6 @@ modules:
             sha256: d4fc82893cfb00109578d0a1a2337fb8ca335b3ceccf97b97e5cc7f08e4353e1
         modules:
           - name: glu
-            only-arches:
-              - x86_64
             buildsystem: meson
             sources:
               - type: archive
@@ -103,8 +128,6 @@ modules:
                 sha256: bd43fe12f374b1192eb15fe20e45ff456b9bc26ab57f0eee919f96ca0f8a330f
 
       - name: glfw
-        only-arches:
-          - x86_64
         buildsystem: cmake-ninja
         config-opts:
           - -DGLFW_BUILD_EXAMPLES:BOOL=OFF
@@ -117,8 +140,6 @@ modules:
             commit: 7b6aead9fb88b3623e3b3725ebb42670cbe4c579
 
       - name: nlohmann-json
-        only-arches:
-          - x86_64
         buildsystem: cmake-ninja
         config-opts:
           - -DJSON_BuildTests:BOOL=OFF
@@ -156,8 +177,8 @@ modules:
     sources:
       - type: git
         url: https://github.com/radiolamp/mangojuice.git
-        commit: 390446f04705526f88a1547994288376e23abb1b
-        tag: 1.0.0
+        commit: b4d72f4704d8222a362bc0c6ae3d301765d3ef64
+        tag: 1.0.1
         x-checker-data:
           tag-pattern: '^([\d.]+)$'
           type: git
