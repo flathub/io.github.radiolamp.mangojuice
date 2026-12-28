@@ -17,7 +17,6 @@ finish-args:
   - --filesystem=xdg-config/MangoHud:create
   - --filesystem=xdg-config/vkBasalt:create
   - --filesystem=xdg-data/mangojuice:create
-  - --talk-name=org.freedesktop.Flatpak
 cleanup:
   - /include
   - /lib/pkgconfig
