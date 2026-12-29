@@ -62,8 +62,8 @@ modules:
     sources:
       - type: "git"
         url: "https://github.com/KhronosGroup/SPIRV-Headers.git"
-        tag: "vulkan-sdk-1.4.363.0"
-        commit: "496543121ce6419f23d6fa5d7194ba66c36212d2"
+        tag: "vulkan-sdk-1.4.370.0"
+        commit: "fb1379425b16e58dcbdda7be0f8604a7f5cdce78"
         x-checker-data:
           type: "git"
           tag-pattern: "^vulkan-sdk-([\\d.]+)$"
@@ -92,8 +92,8 @@ modules:
       - -Dmangoapp=true
     sources:
       - type: archive
-        url: https://github.com/flightlessmango/MangoHud/releases/download/v0.8.4/MangoHud-v0.8.4-Source.tar.xz
-        sha256: bbe5a2b976313c53f21dc24b98bbed03226589460a0cce20d923cb2c36c9d8b0
+        url: https://github.com/flightlessmango/MangoHud/releases/download/v0.8.5-rc2/MangoHud-v0.8.5-rc2-Source.tar.xz
+        sha256: fb499588d1fd1c2f1beaeb364668d91c55348394d101d9c1200a27248db180de
         x-checker-data:
           type: json
           url: https://api.github.com/repos/flightlessmango/MangoHud/releases
